@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Card from '../components/Card.astro';
+import { link, asset, fmtDate } from '../utils/url';
+
+const books = (await getCollection('books', (e) => !e.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+// 生活杂志：图文展示（静态占位，之后替换图片和文字即可）
+const magazine = [
+  { img: 'ph-cloud', title: '周日早市', text: '买一束花，一袋橘子。' },
+  { img: 'ph-haze', title: '窗边的下午', text: '光移动得很慢。' },
+  { img: 'ph-paper', title: '手账一页', text: '贴纸、车票和小票。' },
+  { img: 'ph-brown', title: '深夜台灯', text: '读到一半睡着了。' },
+];
+---
+<BaseLayout title="爱好" folio="30" section="INTERESTS">
+  <PageHeader title="爱好" sub="文学、生活、城市与远方。" />
+
+  <section class="mb-16">
+    <div class="mb-6 flex items-end justify-between">
+      <h2 class="text-2xl">文学作品 · 书籍推荐专栏</h2>
+      <a href={link('books')} class="nav-link text-sm">全部书籍</a>
+    </div>
+    <div class="grid gap-6 md:grid-cols-3">
+      {books.map((b, i) => <Card href={link(`books/${b.id}`)} title={b.data.title} desc={b.data.summary} tag={b.data.author} meta={fmtDate(b.data.date)} tape={i % 2 ? 'r' : 'l'} />)}
+    </div>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-2xl">生活杂志</h2>
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+      {magazine.map((m, i) => (
+        <figure class={`paper-card hoverable p-3 ${i % 2 ? 'md:mt-8' : ''}`}>
+          <img src={asset(`/images/${m.img}.svg`)} alt={m.title} class="aspect-[3/4] w-full border border-brown object-cover" />
+          <figcaption class="mt-3"><p class="font-serif text-brown">{m.title}</p><p class="text-xs">{m.text}</p></figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="grid gap-8 md:grid-cols-2">
+    <Card href={link('citywalk')} title="北京 Citywalk & 咖啡攻略" desc="路线、咖啡店和拍照点的清单。" tag="Citywalk & Coffee" tone="blue" />
+    <Card href={link('travel')} title="旅行攻略" desc="去过的城市，图片加文字清单。" tag="Travel" tone="haze" tape="r" />
+  </section>
+</BaseLayout>

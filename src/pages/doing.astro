@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Card from '../components/Card.astro';
+import { link, asset, fmtDate } from '../utils/url';
+
+const all = (await getCollection('doing', (e) => !e.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const vlogs = all.filter((e) => e.data.kind === 'vlog');
+const essays = all.filter((e) => e.data.kind === 'essay');
+---
+<BaseLayout title="Doing" folio="50" section="DOING">
+  <PageHeader title="Doing" sub="正在做的事：Vlog、雅思、阅读、AI，和探索非常规活法。" />
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-2xl">Vlog</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {vlogs.map((v, i) => (
+        <Card href={v.data.link!} external title={v.data.title} desc={v.data.summary} cover={v.data.cover ? asset(v.data.cover) : undefined} tag="小红书" meta={fmtDate(v.data.date)} tape={i % 2 ? 'r' : 'l'} />
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="mb-6 text-2xl">随笔</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {essays.map((e, i) => (
+        <Card href={link(`doing/${e.id}`)} title={e.data.title} desc={e.data.summary} tag={e.data.tags[0]} meta={fmtDate(e.data.date)} tape={i % 2 ? 'r' : 'l'} tone={i % 3 === 0 ? 'blue' : 'white'} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

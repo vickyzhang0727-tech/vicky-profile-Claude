@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { asset } from "../utils/url";
+const info = [
+  ['姓名', 'Vicky'],
+  ['学校', 'XX 大学（占位）'],
+  ['专业', 'XX 专业（占位）'],
+  ['年级', '研究生在读（占位）'],
+  ['所在地', '北京（占位）'],
+  ['邮箱', 'hello@example.com'],
+];
+---
+<BaseLayout title="基本" folio="10" section="ABOUT">
+  <PageHeader title="基本" sub="一份简单的自我介绍。" />
+  <div class="grid gap-10 md:grid-cols-[1fr_1.4fr]">
+    <div class="paper-card tape blue hoverable">
+      <img src={asset("/images/ph-paper.svg")} alt="头像占位" class="mb-4 aspect-square w-full border border-brown object-cover" />
+      <p class="text-center font-serif text-lg">Vicky</p>
+    </div>
+    <div>
+      <dl class="paper-card tape-r divide-y divide-brown/20">
+        {info.map(([k, v]) => (
+          <div class="flex gap-6 py-3 first:pt-0 last:pb-0"><dt class="w-16 shrink-0 text-brown">{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+      <div class="prose-vicky mt-8">
+        <p>你好，我是 Vicky。这里放一段简短的自我介绍：正在读什么、对什么好奇、希望把这个网站做成什么样子。后续直接修改本页即可。</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

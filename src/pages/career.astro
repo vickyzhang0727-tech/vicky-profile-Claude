@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Card from '../components/Card.astro';
+import { link, fmtDate } from '../utils/url';
+
+const internships = [
+  { org: 'XX 互联网公司（占位）', role: '产品运营实习生', time: '2025.06 – 2025.09', points: ['负责社区内容运营与数据复盘', '协助完成 2 次用户访谈并输出报告', '搭建每周数据看板'] },
+  { org: 'XX 研究机构（占位）', role: '研究助理', time: '2024.10 – 2025.02', points: ['整理行业访谈与文献', '协助撰写研究简报'] },
+];
+const projects = [
+  { name: 'Vicky Profile 个人网站', time: '2026', desc: 'Astro + Tailwind 搭建的个人站，Markdown 驱动。' },
+  { name: '课程项目：XX 调研（占位）', time: '2025', desc: '设计问卷、完成访谈并撰写分析报告。' },
+];
+const notes = (await getCollection('career-notes', (e) => !e.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+---
+<BaseLayout title="职业" folio="20" section="CAREER">
+  <PageHeader title="职业" sub="实习经历与项目经历。" />
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-2xl">实习经历</h2>
+    <ol class="space-y-6 border-l border-brown pl-6">
+      {internships.map((i) => (
+        <li class="paper-card hoverable">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-xl">{i.org}</h3><span class="stamp">{i.time}</span>
+          </div>
+          <p class="mt-1 text-sm">{i.role}</p>
+          <ul class="mt-3 list-[square] space-y-1 pl-5 text-sm">{i.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-2xl">项目经历</h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      {projects.map((p, idx) => (
+        <div class={`paper-card hoverable tape ${idx % 2 ? 'tape-r' : ''}`}>
+          <span class="stamp mb-2">{p.time}</span>
+          <h3 class="text-lg">{p.name}</h3>
+          <p class="mt-1 text-sm">{p.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <div class="mb-6 flex items-end justify-between">
+      <h2 class="text-2xl">关于实习工作的思考</h2>
+      <a href={link('career-notes')} class="nav-link text-sm">全部文章</a>
+    </div>
+    <div class="grid gap-6 md:grid-cols-3">
+      {notes.map((n) => <Card href={link(`career-notes/${n.id}`)} title={n.data.title} desc={n.data.summary} meta={fmtDate(n.data.date)} tag={n.data.tags[0]} />)}
+    </div>
+  </section>
+</BaseLayout>

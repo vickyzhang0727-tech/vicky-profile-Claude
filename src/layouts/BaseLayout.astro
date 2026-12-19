@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import { link, asset } from '../utils/url';
+
+interface Props { title?: string; description?: string; folio?: string; section?: string }
+const { title, description = 'Vicky 的个人网站：生活杂志与成长档案馆', folio = '01', section = 'HOME' } = Astro.props;
+const pageTitle = title ? `${title} · Vicky Profile` : 'Vicky Profile';
+const path = Astro.url.pathname;
+const nav = [
+  { label: '首页', href: link('') , match: '' },
+  { label: '基本', href: link('about'), match: 'about' },
+  { label: '职业', href: link('career'), match: 'career' },
+  { label: '性格', href: link('personality'), match: 'personality' },
+  { label: '爱好', href: link('interests'), match: 'interests' },
+  { label: 'Doing', href: link('doing'), match: 'doing' },
+];
+const isCurrent = (href: string) => (href === link('') ? path === href : path.startsWith(href));
+const now = new Date();
+const stamp = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <title>{pageTitle}</title>
+  </head>
+  <body class="min-h-screen">
+    <div class="border-b border-brown bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-1 text-xs text-brown">
+        <span>Vicky Profile · 生活杂志 · 成长档案</span>
+        <span class="hidden sm:inline">{stamp} 出刊</span>
+      </div>
+    </div>
+    <header class="border-b border-brown/30 bg-paper">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <a href={link('')} class="font-serif text-2xl text-brown">Vicky<span class="text-haze">.</span></a>
+        <nav class="flex flex-wrap gap-1 text-sm" aria-label="主导航">
+          {nav.map((n) => <a href={n.href} class="nav-link" aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <main class="relative mx-auto max-w-6xl px-6 py-14">
+      <div class="folio pointer-events-none absolute right-6 top-2 hidden select-none font-serif text-7xl text-cloud md:block" aria-hidden="true">{folio}</div>
+      <slot />
+    </main>
+
+    <footer class="mt-10 border-t border-brown bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-6 text-xs text-brown">
+        <span>© {now.getFullYear()} Vicky Profile</span>
+        <span class="stamp">P.{folio} / {section}</span>
+      </div>
+    </footer>
+  </body>
+</html>
